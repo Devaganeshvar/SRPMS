@@ -25,8 +25,28 @@ namespace Project
         public abstract string GetProfileSummary();
         public abstract bool   CanEdit(string field);
 
-        public bool Login(string enteredPassword) =>
-            _passwordHash == HashPassword(enteredPassword);
+        private int _failedLoginAttempts = 0;
+
+        public bool Login(string enteredPassword)
+        {
+            bool success = _passwordHash == HashPassword(enteredPassword);
+
+            if (success)
+            {
+                _failedLoginAttempts = 0;
+            }
+            else
+            {
+                _failedLoginAttempts++;
+            }
+
+            return success;
+        }
+
+        public int GetFailedLoginAttempts()
+        {
+            return _failedLoginAttempts;
+        }
 
         public void Logout() =>
             UI.Toast($"{_username} logged out.", ToastType.Success);
